@@ -26,6 +26,13 @@ It has the permissions and DynamoDB seed-table access configured in `sharedGitHu
 Every trusted repository shares those permissions; in particular, every one can seed every table in `seedTables`.
 A new CDK stack in a trusted repository also needs no separate IAM entry.
 
+The shared role also has broad DynamoDB access to `blockbuster-theatre-*` tables in this stack's account and region,
+including production and development data, and can list all table names in the account. This allows the theatre
+backend's prod-to-dev sync workflow to discover, scan, and copy tables. Any trusted repository can also modify or
+delete the theatre tables and their data; scope this access more tightly before using the shared role more widely.
+Deploy this bootstrap stack before retrying the sync. The sync's `--clear` option deletes existing dev items and the
+copy may contain customer and booking data.
+
 ### Migrate existing repositories
 
 Existing per-repository roles remain configured in `allowedRepositories` during migration:

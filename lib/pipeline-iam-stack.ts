@@ -134,5 +134,22 @@ export class PipelineIamStack extends cdk.Stack {
                 })
             );
         }
+
+        if (permissions.includes('dynamodb-theatre-data')) {
+            principal.addToPrincipalPolicy(
+                new iam.PolicyStatement({
+                    actions: ['dynamodb:ListTables'],
+                    resources: ['*'],
+                })
+            );
+            principal.addToPrincipalPolicy(
+                new iam.PolicyStatement({
+                    actions: ['dynamodb:*'],
+                    resources: [
+                        `arn:${this.partition}:dynamodb:${this.region}:${this.account}:table/blockbuster-theatre-*`,
+                    ],
+                })
+            );
+        }
     }
 }

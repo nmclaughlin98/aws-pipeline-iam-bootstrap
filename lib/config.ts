@@ -1,4 +1,4 @@
-export type DeployPermission = 'cdk-deploy' | 'dynamodb-seed';
+export type DeployPermission = 'cdk-deploy' | 'dynamodb-seed' | 'dynamodb-theatre-data';
 
 export interface RepositoryConfig {
   /** GitHub repository in owner/repo form */
@@ -47,7 +47,7 @@ export const defaultConfig: PipelineBootstrapConfig = {
     owner: 'nmclaughlin98',
     ownerId: '43157431',
     roleName: 'github-actions-deploy-role',
-    permissions: ['cdk-deploy', 'dynamodb-seed'],
+    permissions: ['cdk-deploy', 'dynamodb-seed', 'dynamodb-theatre-data'],
     seedTables: ['TestionRetail', 'blockbuster-theatre-movies'],
   },
   allowedRepositories: [
