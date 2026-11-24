@@ -110,27 +110,28 @@ export class PipelineIamStack extends cdk.Stack {
             );
         }
 
-        if (permissions.includes('dynamodb-seed')) {
-            const tables = seedTables ?? [];
-            if (tables.length === 0) {
-                throw new Error('dynamodb-seed requires at least one table in seedTables');
-            }
-
-            const tableArns = tables.flatMap((tableName) => [
-                `arn:aws:dynamodb:${this.region}:${this.account}:table/${tableName}`,
-                `arn:aws:dynamodb:${this.region}:${this.account}:table/${tableName}/index/*`,
-            ]);
-
+        if (permissions.includes('dynamodb-theatre-data')) {
             principal.addToPrincipalPolicy(
                 new iam.PolicyStatement({
-                    effect: iam.Effect.ALLOW,
-                    actions: [
-                        'dynamodb:BatchWriteItem',
-                        'dynamodb:PutItem',
-                        'dynamodb:UpdateItem',
-                        'dynamodb:DescribeTable',
+                    actions: ['dynamodb:ListTables'],
+                    resources: ['*'],
+                })
+            );
+            principal.addToPrincipalPolicy(
+                new iam.PolicyStatement({
+                    actions: ['dynamodb:*'],
+                    resources: [
+                        `arn:${this.partition}:dynamodb:${this.region}:${this.account}:table/blockbuster-theatre-*`,
+                        `arn:${this.partition}:dynamodb:${this.region}:${this.account}:table/blockbuster-theatre-*/index/*`,
                     ],
-                    resources: tableArns,
+                })
+            );
+            principal.addToPrincipalPolicy(
+                new iam.PolicyStatement({
+                    actions: ['cloudformation:DescribeStacks'],
+                    resources: [
+                        `arn:${this.partition}:cloudformation:${this.region}:${this.account}:stack/BlockbusterTheatre*/*`,
+                    ],
                 })
             );
         }
